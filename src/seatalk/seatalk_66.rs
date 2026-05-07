@@ -2,12 +2,22 @@ use super::seatalk::{ParseError, SeatalkMessage, DATA_BYTES, MAX_SEATALK_LENGTH}
 use core::marker::Sized;
 use core::result::Result;
 
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+pub enum Alarm {
+    AngleLow = 0x08,
+    AngleHigh = 0x04,
+    SpeedLow = 0x02,
+    SpeedHigh = 0x01,
+    NoAlarm = 0x00,
+}
+
 pub struct Sentence66 {
-    pub raw_data: [u8; 1],
+    pub apparent_alarm: Alarm,
+    pub true_alarm: Alarm,
 }
 
 /*
-Seatalk ID 0x66 raw data message
+66  00  XY     Wind alarm as indicated by flags in XY
 */
 impl SeatalkMessage for Sentence66 {
     const ID: u8 = 0x66;
@@ -26,17 +36,41 @@ impl SeatalkMessage for Sentence66 {
             return Err(ParseError::WrongLength);
         }
 
-        let mut raw_data = [0u8; 1];
-        raw_data.copy_from_slice(&buffer[2..Self::LENGTH]);
+        let x_nibble = (buffer[2] & 0xF0) >> 4;
+        let y_nibble = buffer[2] & 0x0F;
 
-        Ok(Sentence66 { raw_data })
+        let apparent_alarm = match x_nibble {
+            0x08 => Alarm::AngleLow,
+            0x04 => Alarm::AngleHigh,
+            0x02 => Alarm::SpeedLow,
+            0x01 => Alarm::SpeedHigh,
+            0x00 => Alarm::NoAlarm,
+            _ => return Err(ParseError::UnexpectedData),
+        };
+
+        let true_alarm = match y_nibble {
+            0x08 => Alarm::AngleLow,
+            0x04 => Alarm::AngleHigh,
+            0x02 => Alarm::SpeedLow,
+            0x01 => Alarm::SpeedHigh,
+            0x00 => Alarm::NoAlarm,
+            _ => return Err(ParseError::UnexpectedData),
+        };
+
+        Ok(Sentence66 {
+            apparent_alarm,
+            true_alarm,
+        })
     }
 
     fn generate_seatalk_data(&self) -> [u8; MAX_SEATALK_LENGTH] {
+        let x_nibble = (self.apparent_alarm as u8) << 4;
+        let y_nibble = self.true_alarm as u8;
+
         let mut return_buffer = [0u8; MAX_SEATALK_LENGTH];
         return_buffer[0] = Self::ID;
         return_buffer[1] = (Self::LENGTH - DATA_BYTES) as u8;
-        return_buffer[2..Self::LENGTH].copy_from_slice(&self.raw_data);
+        return_buffer[2] = x_nibble | y_nibble;
         return_buffer
     }
 }

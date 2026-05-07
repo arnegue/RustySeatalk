@@ -1,13 +1,21 @@
 use super::seatalk::{ParseError, SeatalkMessage, DATA_BYTES, MAX_SEATALK_LENGTH};
+use bimap::BiMap;
 use core::marker::Sized;
 use core::result::Result;
 
+#[derive(Debug, PartialEq, Eq, Hash, Clone, Copy)]
+pub enum DeviceID {
+    ST600R,
+    Type150150G400G,
+    NMEASeatalkBridge,
+}
+
 pub struct Sentence90 {
-    pub raw_data: [u8; 1],
+    pub device_id: DeviceID,
 }
 
 /*
-Seatalk ID 0x90 raw data message
+90  00  XX    Device Identification
 */
 impl SeatalkMessage for Sentence90 {
     const ID: u8 = 0x90;
@@ -26,17 +34,35 @@ impl SeatalkMessage for Sentence90 {
             return Err(ParseError::WrongLength);
         }
 
-        let mut raw_data = [0u8; 1];
-        raw_data.copy_from_slice(&buffer[2..Self::LENGTH]);
+        let map = Self::create_device_map();
+        let incoming = [buffer[2]];
 
-        Ok(Sentence90 { raw_data })
+        match map.get_by_left(&incoming) {
+            Some(device_id) => Ok(Sentence90 {
+                device_id: *device_id,
+            }),
+            None => Err(ParseError::UnexpectedData),
+        }
     }
 
     fn generate_seatalk_data(&self) -> [u8; MAX_SEATALK_LENGTH] {
+        let map = Self::create_device_map();
+        let bytes = map.get_by_right(&self.device_id).unwrap();
+
         let mut return_buffer = [0u8; MAX_SEATALK_LENGTH];
         return_buffer[0] = Self::ID;
         return_buffer[1] = (Self::LENGTH - DATA_BYTES) as u8;
-        return_buffer[2..Self::LENGTH].copy_from_slice(&self.raw_data);
+        return_buffer[2] = bytes[0];
         return_buffer
+    }
+}
+
+impl Sentence90 {
+    fn create_device_map() -> BiMap<[u8; 1], DeviceID> {
+        let mut device_map = BiMap::new();
+        device_map.insert([0x02], DeviceID::ST600R);
+        device_map.insert([0x05], DeviceID::Type150150G400G);
+        device_map.insert([0xA3], DeviceID::NMEASeatalkBridge);
+        device_map
     }
 }

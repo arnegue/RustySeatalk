@@ -2,12 +2,22 @@ use super::seatalk::{ParseError, SeatalkMessage, DATA_BYTES, MAX_SEATALK_LENGTH}
 use core::marker::Sized;
 use core::result::Result;
 
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+pub enum CounterMode {
+    CountUpStart = 0,
+    CountDown = 4,
+    CountDownStart = 8,
+}
+
 pub struct Sentence59 {
-    pub raw_data: [u8; 3],
+    pub hours: u8,
+    pub minutes: u8,
+    pub seconds: u8,
+    pub mode: CounterMode,
 }
 
 /*
-Seatalk ID 0x59 raw data message
+59  22  SS MM XH  Set Count Down Timer
 */
 impl SeatalkMessage for Sentence59 {
     const ID: u8 = 0x59;
@@ -26,17 +36,33 @@ impl SeatalkMessage for Sentence59 {
             return Err(ParseError::WrongLength);
         }
 
-        let mut raw_data = [0u8; 3];
-        raw_data.copy_from_slice(&buffer[2..Self::LENGTH]);
+        let first_half = buffer[1] >> 4;
+        if first_half != 0x02 {
+            return Err(ParseError::UnexpectedData);
+        }
 
-        Ok(Sentence59 { raw_data })
+        let mode = match buffer[4] >> 4 {
+            0 => CounterMode::CountUpStart,
+            4 => CounterMode::CountDown,
+            8 => CounterMode::CountDownStart,
+            _ => return Err(ParseError::UnexpectedData),
+        };
+
+        Ok(Sentence59 {
+            seconds: buffer[2],
+            minutes: buffer[3],
+            hours: buffer[4] & 0x0F,
+            mode,
+        })
     }
 
     fn generate_seatalk_data(&self) -> [u8; MAX_SEATALK_LENGTH] {
         let mut return_buffer = [0u8; MAX_SEATALK_LENGTH];
         return_buffer[0] = Self::ID;
-        return_buffer[1] = (Self::LENGTH - DATA_BYTES) as u8;
-        return_buffer[2..Self::LENGTH].copy_from_slice(&self.raw_data);
+        return_buffer[1] = (0x02 << 4) | (Self::LENGTH - DATA_BYTES) as u8;
+        return_buffer[2] = self.minutes;
+        return_buffer[3] = self.seconds;
+        return_buffer[4] = (self.mode as u8) << 4 | (self.hours & 0x0F);
         return_buffer
     }
 }

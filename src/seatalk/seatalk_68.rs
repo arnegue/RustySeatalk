@@ -2,12 +2,27 @@ use super::seatalk::{ParseError, SeatalkMessage, DATA_BYTES, MAX_SEATALK_LENGTH}
 use core::marker::Sized;
 use core::result::Result;
 
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+pub enum AcknowledgementAlarms {
+    ShallowWaterAlarm = 0x01,
+    DeepWaterAlarm = 0x02,
+    AnchorAlarm = 0x03,
+    TrueWindHighAlarm = 0x04,
+    TrueWindLowAlarm = 0x05,
+    TrueWindAngleHigh = 0x06,
+    TrueWindAngleLow = 0x07,
+    ApparentWindHighAlarm = 0x08,
+    ApparentWindLowAlarm = 0x09,
+    ApparentWindAngleHigh = 0x0A,
+    ApparentWindAngleLow = 0x0B,
+}
+
 pub struct Sentence68 {
-    pub raw_data: [u8; 2],
+    pub acknowledged_alarm: AcknowledgementAlarms,
 }
 
 /*
-Seatalk ID 0x68 raw data message
+68  X1 01 00   Alarm acknowledgment keystroke
 */
 impl SeatalkMessage for Sentence68 {
     const ID: u8 = 0x68;
@@ -26,17 +41,37 @@ impl SeatalkMessage for Sentence68 {
             return Err(ParseError::WrongLength);
         }
 
-        let mut raw_data = [0u8; 2];
-        raw_data.copy_from_slice(&buffer[2..Self::LENGTH]);
+        let ack = match buffer[1] >> 4 {
+            0x01 => AcknowledgementAlarms::ShallowWaterAlarm,
+            0x02 => AcknowledgementAlarms::DeepWaterAlarm,
+            0x03 => AcknowledgementAlarms::AnchorAlarm,
+            0x04 => AcknowledgementAlarms::TrueWindHighAlarm,
+            0x05 => AcknowledgementAlarms::TrueWindLowAlarm,
+            0x06 => AcknowledgementAlarms::TrueWindAngleHigh,
+            0x07 => AcknowledgementAlarms::TrueWindAngleLow,
+            0x08 => AcknowledgementAlarms::ApparentWindHighAlarm,
+            0x09 => AcknowledgementAlarms::ApparentWindLowAlarm,
+            0x0A => AcknowledgementAlarms::ApparentWindAngleHigh,
+            0x0B => AcknowledgementAlarms::ApparentWindAngleLow,
+            _ => return Err(ParseError::UnexpectedData),
+        };
 
-        Ok(Sentence68 { raw_data })
+        if buffer[2] != 0x01 || buffer[3] != 0x00 {
+            return Err(ParseError::UnexpectedData);
+        }
+
+        Ok(Sentence68 {
+            acknowledged_alarm: ack,
+        })
     }
 
     fn generate_seatalk_data(&self) -> [u8; MAX_SEATALK_LENGTH] {
+        let first_half_byte = (self.acknowledged_alarm as u8) << 4;
         let mut return_buffer = [0u8; MAX_SEATALK_LENGTH];
         return_buffer[0] = Self::ID;
-        return_buffer[1] = (Self::LENGTH - DATA_BYTES) as u8;
-        return_buffer[2..Self::LENGTH].copy_from_slice(&self.raw_data);
+        return_buffer[1] = first_half_byte | (Self::LENGTH - DATA_BYTES) as u8;
+        return_buffer[2] = 0x01;
+        return_buffer[3] = 0x00;
         return_buffer
     }
 }

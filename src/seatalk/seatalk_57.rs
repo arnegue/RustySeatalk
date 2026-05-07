@@ -3,11 +3,12 @@ use core::marker::Sized;
 use core::result::Result;
 
 pub struct Sentence57 {
-    pub raw_data: [u8; 1],
+    pub amount_satellites: u8,
+    pub horizontal_dilution: u8,
 }
 
 /*
-Seatalk ID 0x57 raw data message
+57  S0  DD      Sat Info: S number of sats, DD horiz. dilution of position
 */
 impl SeatalkMessage for Sentence57 {
     const ID: u8 = 0x57;
@@ -26,17 +27,17 @@ impl SeatalkMessage for Sentence57 {
             return Err(ParseError::WrongLength);
         }
 
-        let mut raw_data = [0u8; 1];
-        raw_data.copy_from_slice(&buffer[2..Self::LENGTH]);
-
-        Ok(Sentence57 { raw_data })
+        Ok(Sentence57 {
+            amount_satellites: buffer[1] >> 4,
+            horizontal_dilution: buffer[2],
+        })
     }
 
     fn generate_seatalk_data(&self) -> [u8; MAX_SEATALK_LENGTH] {
         let mut return_buffer = [0u8; MAX_SEATALK_LENGTH];
         return_buffer[0] = Self::ID;
-        return_buffer[1] = (Self::LENGTH - DATA_BYTES) as u8;
-        return_buffer[2..Self::LENGTH].copy_from_slice(&self.raw_data);
+        return_buffer[1] = (self.amount_satellites << 4) | (Self::LENGTH - DATA_BYTES) as u8;
+        return_buffer[2] = self.horizontal_dilution;
         return_buffer
     }
 }

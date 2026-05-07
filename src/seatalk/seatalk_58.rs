@@ -1,13 +1,19 @@
 use super::seatalk::{ParseError, SeatalkMessage, DATA_BYTES, MAX_SEATALK_LENGTH};
+use crate::helper::units::DMM;
 use core::marker::Sized;
 use core::result::Result;
 
+pub struct Position {
+    pub latitude: DMM,
+    pub longitude: DMM,
+}
+
 pub struct Sentence58 {
-    pub raw_data: [u8; 6],
+    pub position: Position,
 }
 
 /*
-Seatalk ID 0x58 raw data message
+58  Z5  LA XX YY LO QQ RR   LAT/LON
 */
 impl SeatalkMessage for Sentence58 {
     const ID: u8 = 0x58;
@@ -26,17 +32,48 @@ impl SeatalkMessage for Sentence58 {
             return Err(ParseError::WrongLength);
         }
 
-        let mut raw_data = [0u8; 6];
-        raw_data.copy_from_slice(&buffer[2..Self::LENGTH]);
+        let first_half = buffer[1];
+        let lat_orientation = if first_half & 1 != 0 { 's' } else { 'n' };
+        let lon_orientation = if first_half & 2 != 0 { 'e' } else { 'w' };
 
-        Ok(Sentence58 { raw_data })
+        let latitude = DMM {
+            degrees: buffer[2],
+            minutes: (((buffer[3] as u16) << 8) | buffer[4] as u16) as f64 / 1000.0,
+            direction: lat_orientation,
+        };
+
+        let longitude = DMM {
+            degrees: buffer[5],
+            minutes: (((buffer[6] as u16) << 8) | buffer[7] as u16) as f64 / 1000.0,
+            direction: lon_orientation,
+        };
+
+        Ok(Sentence58 {
+            position: Position { latitude, longitude },
+        })
     }
 
     fn generate_seatalk_data(&self) -> [u8; MAX_SEATALK_LENGTH] {
+        let mut first_half = 0u8;
+        if self.position.latitude.direction == 's' {
+            first_half |= 1;
+        }
+        if self.position.longitude.direction == 'e' {
+            first_half |= 2;
+        }
+
+        let la_raw_min = (self.position.latitude.minutes * 1000.0) as u16;
+        let lo_raw_min = (self.position.longitude.minutes * 1000.0) as u16;
+
         let mut return_buffer = [0u8; MAX_SEATALK_LENGTH];
         return_buffer[0] = Self::ID;
-        return_buffer[1] = (Self::LENGTH - DATA_BYTES) as u8;
-        return_buffer[2..Self::LENGTH].copy_from_slice(&self.raw_data);
+        return_buffer[1] = (first_half << 4) | (Self::LENGTH - DATA_BYTES) as u8;
+        return_buffer[2] = self.position.latitude.degrees;
+        return_buffer[3] = (la_raw_min >> 8) as u8;
+        return_buffer[4] = (la_raw_min & 0xFF) as u8;
+        return_buffer[5] = self.position.longitude.degrees;
+        return_buffer[6] = (lo_raw_min >> 8) as u8;
+        return_buffer[7] = (lo_raw_min & 0xFF) as u8;
         return_buffer
     }
 }

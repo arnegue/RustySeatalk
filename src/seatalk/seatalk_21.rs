@@ -3,11 +3,11 @@ use core::marker::Sized;
 use core::result::Result;
 
 pub struct Sentence21 {
-    pub raw_data: [u8; 3],
+    pub mileage_miles: f64,
 }
 
 /*
-Seatalk ID 0x21 raw data message
+21  02  XX  XX  0X  Trip Mileage: XXXXX/100 nautical miles
 */
 impl SeatalkMessage for Sentence21 {
     const ID: u8 = 0x21;
@@ -26,17 +26,23 @@ impl SeatalkMessage for Sentence21 {
             return Err(ParseError::WrongLength);
         }
 
-        let mut raw_data = [0u8; 3];
-        raw_data.copy_from_slice(&buffer[2..Self::LENGTH]);
+        let raw_value = ((buffer[4] as u32 & 0x0F) << 16)
+            | ((buffer[3] as u32) << 8)
+            | (buffer[2] as u32);
 
-        Ok(Sentence21 { raw_data })
+        Ok(Sentence21 {
+            mileage_miles: raw_value as f64 / 100.0,
+        })
     }
 
     fn generate_seatalk_data(&self) -> [u8; MAX_SEATALK_LENGTH] {
+        let raw_total = (self.mileage_miles * 100.0) as u32;
         let mut return_buffer = [0u8; MAX_SEATALK_LENGTH];
         return_buffer[0] = Self::ID;
         return_buffer[1] = (Self::LENGTH - DATA_BYTES) as u8;
-        return_buffer[2..Self::LENGTH].copy_from_slice(&self.raw_data);
+        return_buffer[2] = raw_total as u8;
+        return_buffer[3] = (raw_total >> 8) as u8;
+        return_buffer[4] = ((raw_total >> 16) & 0x0F) as u8;
         return_buffer
     }
 }

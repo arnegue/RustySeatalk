@@ -2,12 +2,10 @@ use super::seatalk::{ParseError, SeatalkMessage, DATA_BYTES, MAX_SEATALK_LENGTH}
 use core::marker::Sized;
 use core::result::Result;
 
-pub struct Sentence93 {
-    pub raw_data: [u8; 1],
-}
+pub struct Sentence93 {}
 
 /*
-Seatalk ID 0x93 raw data message
+93  00  00      Enter AP-Setup
 */
 impl SeatalkMessage for Sentence93 {
     const ID: u8 = 0x93;
@@ -24,19 +22,18 @@ impl SeatalkMessage for Sentence93 {
             return Err(ParseError::WrongID);
         } else if message_length != Self::LENGTH {
             return Err(ParseError::WrongLength);
+        } else if buffer[2] != 0x00 {
+            return Err(ParseError::UnexpectedData);
         }
 
-        let mut raw_data = [0u8; 1];
-        raw_data.copy_from_slice(&buffer[2..Self::LENGTH]);
-
-        Ok(Sentence93 { raw_data })
+        Ok(Sentence93 {})
     }
 
     fn generate_seatalk_data(&self) -> [u8; MAX_SEATALK_LENGTH] {
         let mut return_buffer = [0u8; MAX_SEATALK_LENGTH];
         return_buffer[0] = Self::ID;
         return_buffer[1] = (Self::LENGTH - DATA_BYTES) as u8;
-        return_buffer[2..Self::LENGTH].copy_from_slice(&self.raw_data);
+        return_buffer[2] = 0x00;
         return_buffer
     }
 }

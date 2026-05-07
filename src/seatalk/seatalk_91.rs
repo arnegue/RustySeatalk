@@ -3,11 +3,11 @@ use core::marker::Sized;
 use core::result::Result;
 
 pub struct Sentence91 {
-    pub raw_data: [u8; 1],
+    pub rudder_gain: u8,
 }
 
 /*
-Seatalk ID 0x91 raw data message
+91  00  0X        Set Rudder gain to X
 */
 impl SeatalkMessage for Sentence91 {
     const ID: u8 = 0x91;
@@ -26,17 +26,16 @@ impl SeatalkMessage for Sentence91 {
             return Err(ParseError::WrongLength);
         }
 
-        let mut raw_data = [0u8; 1];
-        raw_data.copy_from_slice(&buffer[2..Self::LENGTH]);
-
-        Ok(Sentence91 { raw_data })
+        Ok(Sentence91 {
+            rudder_gain: buffer[2],
+        })
     }
 
     fn generate_seatalk_data(&self) -> [u8; MAX_SEATALK_LENGTH] {
         let mut return_buffer = [0u8; MAX_SEATALK_LENGTH];
         return_buffer[0] = Self::ID;
         return_buffer[1] = (Self::LENGTH - DATA_BYTES) as u8;
-        return_buffer[2..Self::LENGTH].copy_from_slice(&self.raw_data);
+        return_buffer[2] = self.rudder_gain;
         return_buffer
     }
 }

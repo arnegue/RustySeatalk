@@ -3,11 +3,13 @@ use core::marker::Sized;
 use core::result::Result;
 
 pub struct Sentence38 {
-    pub raw_data: [u8; 2],
+    pub x: u8,
+    pub y: u8,
+    pub z: u8,
 }
 
 /*
-Seatalk ID 0x38 raw data message
+38  X1  YY  yy  CodeLock data
 */
 impl SeatalkMessage for Sentence38 {
     const ID: u8 = 0x38;
@@ -26,17 +28,19 @@ impl SeatalkMessage for Sentence38 {
             return Err(ParseError::WrongLength);
         }
 
-        let mut raw_data = [0u8; 2];
-        raw_data.copy_from_slice(&buffer[2..Self::LENGTH]);
-
-        Ok(Sentence38 { raw_data })
+        Ok(Sentence38 {
+            x: buffer[1] >> 4,
+            y: buffer[2],
+            z: buffer[3],
+        })
     }
 
     fn generate_seatalk_data(&self) -> [u8; MAX_SEATALK_LENGTH] {
         let mut return_buffer = [0u8; MAX_SEATALK_LENGTH];
         return_buffer[0] = Self::ID;
-        return_buffer[1] = (Self::LENGTH - DATA_BYTES) as u8;
-        return_buffer[2..Self::LENGTH].copy_from_slice(&self.raw_data);
+        return_buffer[1] = (self.x << 4) | (Self::LENGTH - DATA_BYTES) as u8;
+        return_buffer[2] = self.y;
+        return_buffer[3] = self.z;
         return_buffer
     }
 }

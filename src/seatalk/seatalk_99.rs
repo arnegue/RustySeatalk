@@ -3,11 +3,11 @@ use core::marker::Sized;
 use core::result::Result;
 
 pub struct Sentence99 {
-    pub raw_data: [u8; 1],
+    pub variation: i8,
 }
 
 /*
-Seatalk ID 0x99 raw data message
+99  00  XX       Compass variation
 */
 impl SeatalkMessage for Sentence99 {
     const ID: u8 = 0x99;
@@ -26,17 +26,16 @@ impl SeatalkMessage for Sentence99 {
             return Err(ParseError::WrongLength);
         }
 
-        let mut raw_data = [0u8; 1];
-        raw_data.copy_from_slice(&buffer[2..Self::LENGTH]);
-
-        Ok(Sentence99 { raw_data })
+        Ok(Sentence99 {
+            variation: buffer[2] as i8,
+        })
     }
 
     fn generate_seatalk_data(&self) -> [u8; MAX_SEATALK_LENGTH] {
         let mut return_buffer = [0u8; MAX_SEATALK_LENGTH];
         return_buffer[0] = Self::ID;
         return_buffer[1] = (Self::LENGTH - DATA_BYTES) as u8;
-        return_buffer[2..Self::LENGTH].copy_from_slice(&self.raw_data);
+        return_buffer[2] = self.variation as u8;
         return_buffer
     }
 }

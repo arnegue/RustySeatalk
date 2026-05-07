@@ -2,7 +2,7 @@ use super::seatalk::{ParseError, SeatalkMessage, MAX_SEATALK_LENGTH};
 use core::marker::Sized;
 use core::result::Result;
 
-#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum MessageType81 {
     SetupFinished = 0,
     Setup = 1,
@@ -13,12 +13,12 @@ pub struct Sentence81 {
 }
 
 /*
-81  01  00  00  Sent by course computer during setup when going past USER CAL.
+81  01  00  00  Sent by course computer during setup
 81  00  00      Sent by course computer immediately after above.
 */
 impl SeatalkMessage for Sentence81 {
     const ID: u8 = 0x81;
-    const LENGTH: usize = 4; // maximum message length
+    const LENGTH: usize = 4;
 
     fn parse_seatalk_data(
         buffer: [u8; MAX_SEATALK_LENGTH],
@@ -29,9 +29,15 @@ impl SeatalkMessage for Sentence81 {
     {
         if buffer[0] != Self::ID {
             return Err(ParseError::WrongID);
-        } else if message_length != 3 && message_length != 4 {
+        } else if message_length != 3 && message_length != Self::LENGTH {
             return Err(ParseError::WrongLength);
-        } else if buffer[2] != 0x00 {
+        }
+
+        if buffer[2] != 0x00 {
+            return Err(ParseError::UnexpectedData);
+        }
+
+        if message_length == Self::LENGTH && buffer[3] != 0x00 {
             return Err(ParseError::UnexpectedData);
         }
 

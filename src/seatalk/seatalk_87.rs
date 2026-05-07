@@ -2,12 +2,18 @@ use super::seatalk::{ParseError, SeatalkMessage, DATA_BYTES, MAX_SEATALK_LENGTH}
 use core::marker::Sized;
 use core::result::Result;
 
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+pub enum Deadband {
+    Automatic = 1,
+    Minimum = 2,
+}
+
 pub struct Sentence87 {
-    pub raw_data: [u8; 1],
+    pub response_level: Deadband,
 }
 
 /*
-Seatalk ID 0x87 raw data message
+87  00  0X        Set Response level
 */
 impl SeatalkMessage for Sentence87 {
     const ID: u8 = 0x87;
@@ -26,17 +32,20 @@ impl SeatalkMessage for Sentence87 {
             return Err(ParseError::WrongLength);
         }
 
-        let mut raw_data = [0u8; 1];
-        raw_data.copy_from_slice(&buffer[2..Self::LENGTH]);
+        let response_level = match buffer[2] {
+            1 => Deadband::Automatic,
+            2 => Deadband::Minimum,
+            _ => return Err(ParseError::UnexpectedData),
+        };
 
-        Ok(Sentence87 { raw_data })
+        Ok(Sentence87 { response_level })
     }
 
     fn generate_seatalk_data(&self) -> [u8; MAX_SEATALK_LENGTH] {
         let mut return_buffer = [0u8; MAX_SEATALK_LENGTH];
         return_buffer[0] = Self::ID;
         return_buffer[1] = (Self::LENGTH - DATA_BYTES) as u8;
-        return_buffer[2..Self::LENGTH].copy_from_slice(&self.raw_data);
+        return_buffer[2] = self.response_level as u8;
         return_buffer
     }
 }
