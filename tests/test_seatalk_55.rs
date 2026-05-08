@@ -6,7 +6,7 @@ mod tests_seatalk55 {
     };
 
     #[test]
-    fn test_seatalk_55_parse_and_generate() {
+    fn test_seatalk_parsing() {
         const TEST_DATA: [u8; 4] = [0x55, 0x11, 0x21, 0xDE];
         let mut buffer = [0u8; MAX_SEATALK_LENGTH];
         buffer[..TEST_DATA.len()].copy_from_slice(&TEST_DATA);
@@ -20,6 +20,45 @@ mod tests_seatalk55 {
                 assert!(expected.iter().eq(generated.iter()));
             }
             _ => panic!("Unexpected error"),
+        }
+    }
+
+    #[test]
+    fn test_seatalk_creation() {
+        const TEST_DATA: [u8; 4] = [0x55, 0x11, 0x21, 0xDE];
+        let mut buffer = [0u8; MAX_SEATALK_LENGTH];
+        buffer[..TEST_DATA.len()].copy_from_slice(&TEST_DATA);
+
+        let result: Result<Sentence55, ParseError> = Sentence55::parse_seatalk_data(buffer, Sentence55::LENGTH);
+        match result {
+            Ok(parsed) => {
+        let generated = parsed.generate_seatalk_data();
+        let mut expected = [0u8; MAX_SEATALK_LENGTH];
+        expected[..TEST_DATA.len()].copy_from_slice(&TEST_DATA);
+        assert!(expected.iter().eq(generated.iter()));            }
+            _ => panic!("Unexpected error"),
+        };
+    }
+
+    #[test]
+    fn test_message_length() {
+        let wrong_length: usize = Sentence55::LENGTH + 1;
+        let test_buffer: [u8; MAX_SEATALK_LENGTH] = [Sentence55::ID; MAX_SEATALK_LENGTH];
+        let result: Result<Sentence55, ParseError> = Sentence55::parse_seatalk_data(test_buffer, wrong_length);
+        match result {
+            Err(ParseError::WrongLength) => {}
+            _ => panic!("Expected ParseError::WrongLength"),
+        }
+    }
+
+    #[test]
+    fn test_message_id() {
+        let wrong_id: u8 = Sentence55::ID + 1;
+        let test_buffer: [u8; MAX_SEATALK_LENGTH] = [wrong_id; MAX_SEATALK_LENGTH];
+        let result: Result<Sentence55, ParseError> = Sentence55::parse_seatalk_data(test_buffer, Sentence55::LENGTH);
+        match result {
+            Err(ParseError::WrongID) => {}
+            _ => panic!("Expected ParseError::WrongID"),
         }
     }
 }
