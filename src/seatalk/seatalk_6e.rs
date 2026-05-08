@@ -26,6 +26,8 @@ impl SeatalkMessage for Sentence6e {
             return Err(ParseError::WrongID);
         } else if message_length != Self::LENGTH {
             return Err(ParseError::WrongLength);
+        } else if buffer[2..9] != [0u8; 7] {
+            return Err(ParseError::UnexpectedData);
         }
 
         Ok(Sentence6e {})
