@@ -20,10 +20,6 @@ mod tests_seatalka4 {
                     SentenceA4::BroadCast => {}
                     _ => panic!("Expected Broadcast variant"),
                 }
-                let generated_broadcast = parsed_broadcast.generate_seatalk_data();
-                let mut expected_broadcast = [0u8; MAX_SEATALK_LENGTH];
-                expected_broadcast[..BROADCAST.len()].copy_from_slice(&BROADCAST);
-                assert!(expected_broadcast.iter().eq(generated_broadcast.iter()));
             }
             _ => panic!("Unexpected error"),
         }
@@ -37,10 +33,6 @@ mod tests_seatalka4 {
                     SentenceA4::Termination => {}
                     _ => panic!("Expected Termination variant"),
                 }
-                let generated_termination = parsed_termination.generate_seatalk_data();
-                let mut expected_termination = [0u8; MAX_SEATALK_LENGTH];
-                expected_termination[..TERMINATION.len()].copy_from_slice(&TERMINATION);
-                assert!(expected_termination.iter().eq(generated_termination.iter()));
             }
             _ => panic!("Unexpected error"),
         }
@@ -58,10 +50,6 @@ mod tests_seatalka4 {
                     }
                     _ => panic!("Expected Answer variant"),
                 }
-                let generated_answer = parsed_answer.generate_seatalk_data();
-                let mut expected_answer = [0u8; MAX_SEATALK_LENGTH];
-                expected_answer[..ANSWER.len()].copy_from_slice(&ANSWER);
-                assert!(expected_answer.iter().eq(generated_answer.iter()));
             }
             _ => panic!("Unexpected error"),
         }
@@ -73,44 +61,30 @@ mod tests_seatalka4 {
         const TERMINATION: [u8; 9] = [0xA4, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00];
         const ANSWER: [u8; 5] = [0xA4, 0x12, 0x0F, 0x34, 0x89];
 
-        let mut buffer = [0u8; MAX_SEATALK_LENGTH];
-        buffer[..BROADCAST.len()].copy_from_slice(&BROADCAST);
-        let result_broadcast: Result<SentenceA4, ParseError> = SentenceA4::parse_seatalk_data(buffer, BROADCAST.len());
-        match result_broadcast {
-            Ok(parsed_broadcast) => {
-                let generated_broadcast = parsed_broadcast.generate_seatalk_data();
-                let mut expected_broadcast = [0u8; MAX_SEATALK_LENGTH];
-                expected_broadcast[..BROADCAST.len()].copy_from_slice(&BROADCAST);
-                assert!(expected_broadcast.iter().eq(generated_broadcast.iter()));
-            }
-            _ => panic!("Unexpected error"),
-        }
+        let mut expected_broadcast = [0u8; MAX_SEATALK_LENGTH];
+        expected_broadcast[..BROADCAST.len()].copy_from_slice(&BROADCAST);
 
-        buffer = [0u8; MAX_SEATALK_LENGTH];
-        buffer[..TERMINATION.len()].copy_from_slice(&TERMINATION);
-        let result_termination: Result<SentenceA4, ParseError> = SentenceA4::parse_seatalk_data(buffer, TERMINATION.len());
-        match result_termination {
-            Ok(parsed_termination) => {
-                let generated_termination = parsed_termination.generate_seatalk_data();
-                let mut expected_termination = [0u8; MAX_SEATALK_LENGTH];
-                expected_termination[..TERMINATION.len()].copy_from_slice(&TERMINATION);
-                assert!(expected_termination.iter().eq(generated_termination.iter()));
-            }
-            _ => panic!("Unexpected error"),
-        }
+        let seatalk_sentence_broadcast = SentenceA4::BroadCast;
+        let actual_broadcast = seatalk_sentence_broadcast.generate_seatalk_data();
+        assert!(expected_broadcast.iter().eq(actual_broadcast.iter()));
 
-        buffer = [0u8; MAX_SEATALK_LENGTH];
-        buffer[..ANSWER.len()].copy_from_slice(&ANSWER);
-        let result_answer: Result<SentenceA4, ParseError> = SentenceA4::parse_seatalk_data(buffer, ANSWER.len());
-        match result_answer {
-            Ok(parsed_answer) => {
-                let generated_answer = parsed_answer.generate_seatalk_data();
-                let mut expected_answer = [0u8; MAX_SEATALK_LENGTH];
-                expected_answer[..ANSWER.len()].copy_from_slice(&ANSWER);
-                assert!(expected_answer.iter().eq(generated_answer.iter()));
-            }
-            _ => panic!("Unexpected error"),
-        }
+        let mut expected_termination = [0u8; MAX_SEATALK_LENGTH];
+        expected_termination[..TERMINATION.len()].copy_from_slice(&TERMINATION);
+
+        let seatalk_sentence_termination = SentenceA4::Termination;
+        let actual_termination = seatalk_sentence_termination.generate_seatalk_data();
+        assert!(expected_termination.iter().eq(actual_termination.iter()));
+
+        let mut expected_answer = [0u8; MAX_SEATALK_LENGTH];
+        expected_answer[..ANSWER.len()].copy_from_slice(&ANSWER);
+
+        let seatalk_sentence_answer = SentenceA4::Answer {
+            device_id: DeviceIDA4::RudderAngleIndicator,
+            main_sw_version: 0x34,
+            minor_sw_version: 0x89,
+        };
+        let actual_answer = seatalk_sentence_answer.generate_seatalk_data();
+        assert!(expected_answer.iter().eq(actual_answer.iter()));
     }
 
     #[test]

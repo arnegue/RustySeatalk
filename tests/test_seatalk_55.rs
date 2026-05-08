@@ -2,22 +2,21 @@
 mod tests_seatalk55 {
     use rumamu::seatalk::{
         seatalk::{ParseError, SeatalkMessage, MAX_SEATALK_LENGTH},
-        seatalk_55::Sentence55,
+        seatalk_55::{Sentence55, Key},
     };
+
+    const TEST_DATA: [u8; 4] = [0x55, 0x11, 0x21, 0xDE];
 
     #[test]
     fn test_seatalk_parsing() {
-        const TEST_DATA: [u8; 4] = [0x55, 0x11, 0x21, 0xDE];
         let mut buffer = [0u8; MAX_SEATALK_LENGTH];
         buffer[..TEST_DATA.len()].copy_from_slice(&TEST_DATA);
 
         let result: Result<Sentence55, ParseError> = Sentence55::parse_seatalk_data(buffer, Sentence55::LENGTH);
         match result {
             Ok(parsed) => {
-                let generated = parsed.generate_seatalk_data();
-                let mut expected = [0u8; MAX_SEATALK_LENGTH];
-                expected[..TEST_DATA.len()].copy_from_slice(&TEST_DATA);
-                assert!(expected.iter().eq(generated.iter()));
+                assert_eq!(parsed.increment_decrement, 0x01);
+                assert_eq!(parsed.key, Key::M1M10PortTack);
             }
             _ => panic!("Unexpected error"),
         }
@@ -25,19 +24,16 @@ mod tests_seatalk55 {
 
     #[test]
     fn test_seatalk_creation() {
-        const TEST_DATA: [u8; 4] = [0x55, 0x11, 0x21, 0xDE];
-        let mut buffer = [0u8; MAX_SEATALK_LENGTH];
-        buffer[..TEST_DATA.len()].copy_from_slice(&TEST_DATA);
+        let mut expected_data = [0u8; MAX_SEATALK_LENGTH];
+        expected_data[..TEST_DATA.len()].copy_from_slice(&TEST_DATA);
 
-        let result: Result<Sentence55, ParseError> = Sentence55::parse_seatalk_data(buffer, Sentence55::LENGTH);
-        match result {
-            Ok(parsed) => {
-        let generated = parsed.generate_seatalk_data();
-        let mut expected = [0u8; MAX_SEATALK_LENGTH];
-        expected[..TEST_DATA.len()].copy_from_slice(&TEST_DATA);
-        assert!(expected.iter().eq(generated.iter()));            }
-            _ => panic!("Unexpected error"),
+        let seatalk_sentence = Sentence55 {
+            increment_decrement: 0x01,
+            key: Key::M1M10PortTack,
         };
+
+        let actual_data = seatalk_sentence.generate_seatalk_data();
+        assert!(expected_data.iter().eq(actual_data.iter()));
     }
 
     #[test]

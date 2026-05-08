@@ -5,9 +5,10 @@ mod tests_seatalk91 {
         seatalk_91::Sentence91,
     };
 
+    const TEST_DATA: [u8; 3] = [0x91, 0x00, 0x03];
+
     #[test]
     fn test_seatalk_parsing() {
-        const TEST_DATA: [u8; 3] = [0x91, 0x00, 0x03];
         let mut buffer = [0u8; MAX_SEATALK_LENGTH];
         buffer[..TEST_DATA.len()].copy_from_slice(&TEST_DATA);
 
@@ -15,10 +16,6 @@ mod tests_seatalk91 {
         match result {
             Ok(parsed) => {
                 assert_eq!(parsed.rudder_gain, 3);
-                let generated = parsed.generate_seatalk_data();
-                let mut expected = [0u8; MAX_SEATALK_LENGTH];
-                expected[..TEST_DATA.len()].copy_from_slice(&TEST_DATA);
-                assert!(expected.iter().eq(generated.iter()));
             }
             _ => panic!("Unexpected error"),
         }
@@ -26,19 +23,15 @@ mod tests_seatalk91 {
 
     #[test]
     fn test_seatalk_creation() {
-        const TEST_DATA: [u8; 3] = [0x91, 0x00, 0x03];
-        let mut buffer = [0u8; MAX_SEATALK_LENGTH];
-        buffer[..TEST_DATA.len()].copy_from_slice(&TEST_DATA);
+        let mut expected_data = [0u8; MAX_SEATALK_LENGTH];
+        expected_data[..TEST_DATA.len()].copy_from_slice(&TEST_DATA);
 
-        let result: Result<Sentence91, ParseError> = Sentence91::parse_seatalk_data(buffer, Sentence91::LENGTH);
-        match result {
-            Ok(parsed) => {
-        let generated = parsed.generate_seatalk_data();
-        let mut expected = [0u8; MAX_SEATALK_LENGTH];
-        expected[..TEST_DATA.len()].copy_from_slice(&TEST_DATA);
-        assert!(expected.iter().eq(generated.iter()));            }
-            _ => panic!("Unexpected error"),
+        let seatalk_sentence = Sentence91 {
+            rudder_gain: 3,
         };
+
+        let actual_data = seatalk_sentence.generate_seatalk_data();
+        assert!(expected_data.iter().eq(actual_data.iter()));
     }
 
     #[test]
