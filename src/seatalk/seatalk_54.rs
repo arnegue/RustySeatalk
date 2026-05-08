@@ -9,11 +9,12 @@ pub struct Sentence54 {
 }
 
 /*
-54  T1  RS  HH  GMT-time: HH hours,
-                          6 MSBits of RST = minutes = (RS & 0xFC) / 4
-                          6 LSBits of RST = seconds =  ST & 0x3F
-                Corresponding NMEA sentences: RMC, GAA, BWR, BWC
+ 54  T1  RS  HH  GMT-time: HH hours,
+                       6 MSBits of RST = minutes = (RS & 0xFC) / 4
+                       6 LSBits of RST = seconds =  ST & 0x3F
+             Corresponding NMEA sentences: RMC, GAA, BWR, BWC
 */
+
 impl SeatalkMessage for Sentence54 {
     const ID: u8 = 0x54;
     const LENGTH: usize = 4;

@@ -11,9 +11,10 @@ pub struct Sentence56 {
 const YEAR_OFFSET: u16 = 2000; // TODO correct?
 
 /*
-56  M1  DD  YY  Date: YY year, M month, DD day in month
-                Corresponding NMEA sentence: RMC 
+ 56  M1  DD  YY  Date: YY year, M month, DD day in month
+                 Corresponding NMEA sentence: RMC
 */
+
 impl SeatalkMessage for Sentence56 {
     const ID: u8 = 0x56;
     const LENGTH: usize = 4;

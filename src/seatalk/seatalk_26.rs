@@ -9,13 +9,15 @@ pub struct Sentence26 {
 }
 
 /*
-26  04  XX  XX  YY  YY DE  Speed through water:
-                     XXXX/100 Knots, sensor 1, current speed, valid if D&4=4
-                     YYYY/100 Knots, average speed (trip/time) if D&8=0
-                              or data from sensor 2 if D&8=8
-                     E&1=1: Average speed calculation stopped
-                     E&2=2: Display value in MPH
+ 26  04  XX  XX  YY  YY DE  Speed through water:
+                  XXXX/100 Knots, sensor 1, current speed, valid if D&4=4
+                  YYYY/100 Knots, average speed (trip/time) if D&8=0
+                           or data from sensor 2 if D&8=8
+                  E&1=1: Average speed calculation stopped
+                  E&2=2: Display value in MPH
+                  Corresponding NMEA sentence: VHW
 */
+
 impl SeatalkMessage for Sentence26 {
     const ID: u8 = 0x26;
     const LENGTH: usize = 7;

@@ -7,8 +7,9 @@ pub struct Sentence80 {
 }
 
 /*
-80  00  0X      Set Lamp Intensity: X=0 off, X=4: 1, X=8: 2, X=C: 3
+ 80  00  0X      Set Lamp Intensity: X=0 off, X=4:  1, X=8:  2, X=C: 3
 */
+
 impl SeatalkMessage for Sentence80 {
     const ID: u8 = 0x80;
     const LENGTH: usize = 3;

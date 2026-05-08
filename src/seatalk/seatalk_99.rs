@@ -7,8 +7,15 @@ pub struct Sentence99 {
 }
 
 /*
-99  00  XX       Compass variation
+ 99  00  XX       Compass variation sent by ST40 compass instrument
+                  or ST1000, ST2000, ST4000+, E-80 every 10 seconds
+                  but only if the variation is set on the instrument
+                  Positive XX values: Variation West, Negative XX values: Variation East
+                  Examples (XX => variation): 00 => 0, 01 => -1 west, 02 => -2 west ...
+                                              FF => +1 east, FE => +2 east ...
+                  Corresponding NMEA sentences: RMC, HDG
 */
+
 impl SeatalkMessage for Sentence99 {
     const ID: u8 = 0x99;
     const LENGTH: usize = 3;

@@ -13,9 +13,10 @@ pub struct Sentence81 {
 }
 
 /*
-81  01  00  00  Sent by course computer during setup
-81  00  00      Sent by course computer immediately after above.
+ 81  01  00  00  Sent by course computer during setup when going past USER CAL.
+ 81  00  00      Sent by course computer immediately after above.
 */
+
 impl SeatalkMessage for Sentence81 {
     const ID: u8 = 0x81;
     const LENGTH: usize = 4;

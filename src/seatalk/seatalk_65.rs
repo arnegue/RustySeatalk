@@ -6,8 +6,9 @@ pub struct Sentence65 {
 }
 
 /*
-65  00  02      Select Fathom (feet/3.33) display units for depth display
+ 65  00  02      Select Fathom (feet/3.33) display units for depth display (see command 00)
 */
+
 impl SeatalkMessage for Sentence65 {
     const ID: u8 = 0x65;
     const LENGTH: usize = 3;

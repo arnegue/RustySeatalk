@@ -7,8 +7,9 @@ pub struct Sentence22 {
 }
 
 /*
-22  02  XX  XX  00  Total Mileage: XXXX/10 nautical miles
+ 22  02  XX  XX  00  Total Mileage: XXXX/10 nautical miles
 */
+
 impl SeatalkMessage for Sentence22 {
     const ID: u8 = 0x22;
     const LENGTH: usize = 5;

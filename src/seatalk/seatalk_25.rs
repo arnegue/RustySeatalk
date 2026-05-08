@@ -8,10 +8,19 @@ pub struct Sentence25 {
 }
 
 /*
-25  Z4  XX  YY  UU  VV AW  Total & Trip Log
-                 total= (XX+YY*256+Z* 4096)/ 10 [max=104857.5] nautical miles
-                 trip = (UU+VV*256+W*65536)/100 [max=10485.75] nautical miles
+ 25  Z4  XX  YY  UU  VV AW  Total & Trip Log
+                  total= (XX+YY*256+Z* 4096)/ 10 [max=104857.5] nautical miles
+                  trip = (UU+VV*256+W*65536)/100 [max=10485.75] nautical miles
+ 
+ 
+ https://github.com/mariokonrad/marnav/blob/master/src/marnav/seatalk/message_25.cpp
+ 
+ total= (XX+YY*256+Z*65536)/ 10 [max=104857.5] nautical miles
+ (the factor for Z in the description from Thomas Knauf is wrong)
+ 
+ (Shifting and other logical operations are faster than division and additions. Maybe some compilers would see that, but this looks way more straight forward and prettier ;-) )
 */
+
 impl SeatalkMessage for Sentence25 {
     const ID: u8 = 0x25;
     const LENGTH: usize = 7;

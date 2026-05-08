@@ -5,8 +5,9 @@ use core::result::Result;
 pub struct Sentence36 {}
 
 /*
-36  00  01      Cancel MOB (Man Over Board) condition
+ 36  00  01      Cancel MOB (Man Over Board) condition
 */
+
 impl SeatalkMessage for Sentence36 {
     const ID: u8 = 0x36;
     const LENGTH: usize = 3;

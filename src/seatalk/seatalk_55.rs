@@ -60,8 +60,9 @@ pub struct Sentence55 {
 }
 
 /*
-55  X1  YY  yy  TRACK keystroke on GPS unit
+ 55  X1  YY  yy  TRACK keystroke on GPS unit
 */
+
 impl SeatalkMessage for Sentence55 {
     const ID: u8 = 0x55;
     const LENGTH: usize = 4;

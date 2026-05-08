@@ -7,9 +7,10 @@ pub struct Sentence30 {
 }
 
 /*
-30  00  0X      Set lamp Intensity; X=0: L0, X=4: L1, X=8: L2, X=C: L3
-                    (only sent once when setting the lamp intensity) 
+ 30  00  0X      Set lamp Intensity; X=0: L0, X=4: L1, X=8: L2, X=C: L3
+                 (only sent once when setting the lamp intensity)
 */
+
 impl SeatalkMessage for Sentence30 {
     const ID: u8 = 0x30;
     const LENGTH: usize = 3;

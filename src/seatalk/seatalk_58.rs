@@ -13,8 +13,16 @@ pub struct Sentence58 {
 }
 
 /*
-58  Z5  LA XX YY LO QQ RR   LAT/LON
+ 58  Z5  LA XX YY LO QQ RR   LAT/LON
+              LA Degrees LAT, LO Degrees LON
+              minutes LAT = (XX*256+YY) / 1000
+              minutes LON = (QQ*256+RR) / 1000
+              Z&1: South (Z&1 = 0: North)
+              Z&2: East  (Z&2 = 0: West)
+              Raw unfiltered position, for filtered data use commands 50&51
+              Corresponding NMEA sentences: RMC, GAA, GLL
 */
+
 impl SeatalkMessage for Sentence58 {
     const ID: u8 = 0x58;
     const LENGTH: usize = 8;

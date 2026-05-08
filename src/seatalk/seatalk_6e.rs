@@ -5,8 +5,12 @@ use core::result::Result;
 pub struct Sentence6e {}
 
 /*
-6E  07  00  00 00 00 00 00 00 00 MOB (Man Over Board)
+ 6E  07  00  00 00 00 00 00 00 00 MOB (Man Over Board), (ST80), preceded
+              by a Waypoint 999 command: 82 A5 40 BF 92 6D 24 DB
+ I noticed on Raymarine RN300 (not sure about the byte meaning though):
+ 6E  47  0F  E7 59 00 00 0F A7 70
 */
+
 impl SeatalkMessage for Sentence6e {
     const ID: u8 = 0x6E;
     const LENGTH: usize = 9;

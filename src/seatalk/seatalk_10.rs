@@ -8,10 +8,11 @@ pub struct Sentence10 {
 }
 
 /*
-10  01  XX  YY  Apparent Wind Angle: XXYY/2 degrees right of bow
-                Used for autopilots Vane Mode (WindTrim)
-                Corresponding NMEA sentence: MWV
+ 10  01  XX  YY  Apparent Wind Angle: XXYY/2 degrees right of bow
+             Used for autopilots Vane Mode (WindTrim)
+             Corresponding NMEA sentence: MWV
 */
+
 impl SeatalkMessage for Sentence10 {
     const ID: u8 = 0x10;
     const LENGTH: usize = 4;

@@ -43,10 +43,9 @@ pub enum SentenceA4 {
 }
 
 /*
-A4  02  00  00 00 Broadcast query
-A4  06  00  00 00 00 00 Termination
-A4  12  II  VV WW Device answers identification request
+ Special class, which basically holds 3 other classes (depending on length and first half byte)
 */
+
 impl SeatalkMessage for SentenceA4 {
     const ID: u8 = 0xA4;
     const LENGTH: usize = 8;

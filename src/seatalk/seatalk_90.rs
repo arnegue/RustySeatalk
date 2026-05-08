@@ -15,8 +15,12 @@ pub struct Sentence90 {
 }
 
 /*
-90  00  XX    Device Identification
+ 90  00  XX    Device Identification
+               XX=02  sent by ST600R ~every 2 secs
+               XX=05  sent by type 150, 150G and 400G course computer
+               XX=A3  sent by NMEA <-> SeaTalk bridge ~every 10 secs
 */
+
 impl SeatalkMessage for Sentence90 {
     const ID: u8 = 0x90;
     const LENGTH: usize = 3;

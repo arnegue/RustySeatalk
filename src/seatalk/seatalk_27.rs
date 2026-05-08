@@ -8,9 +8,10 @@ pub struct Sentence27 {
 }
 
 /*
-    27  01  XX  XX  Water temperature: (XXXX-100)/10 deg Celsius
-                 Corresponding NMEA sentence: MTW
+ 27  01  XX  XX  Water temperature: (XXXX-100)/10 deg Celsius
+              Corresponding NMEA sentence: MTW
 */
+
 impl SeatalkMessage for Sentence27 {
     const ID: u8 = 0x27;
     const LENGTH: usize = 4;

@@ -11,10 +11,11 @@ pub struct Sentence23 {
 }
 
 /*
-    23  Z1  XX  YY  Water temperature (ST50): XX deg Celsius, YY deg Fahrenheit
-                 Flag Z&4: Sensor defective or not connected (Z=4)
-                 Corresponding NMEA sentence: MTW
+ 23  Z1  XX  YY  Water temperature (ST50): XX deg Celsius, YY deg Fahrenheit
+              Flag Z&4: Sensor defective or not connected (Z=4)
+              Corresponding NMEA sentence: MTW
 */
+
 impl SeatalkMessage for Sentence23 {
     const ID: u8 = 0x23;
     const LENGTH: usize = 4;

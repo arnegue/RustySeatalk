@@ -60,8 +60,9 @@ pub struct Sentence86 {
 }
 
 /*
-86  X1  YY  yy  Keystroke
+ 86  X1  YY  yy  Keystroke
 */
+
 impl SeatalkMessage for Sentence86 {
     const ID: u8 = 0x86;
     const LENGTH: usize = 4;

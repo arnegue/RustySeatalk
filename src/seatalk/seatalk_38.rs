@@ -9,8 +9,9 @@ pub struct Sentence38 {
 }
 
 /*
-38  X1  YY  yy  CodeLock data
+ 38  X1  YY  yy  CodeLock data
 */
+
 impl SeatalkMessage for Sentence38 {
     const ID: u8 = 0x38;
     const LENGTH: usize = 4;

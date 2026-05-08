@@ -7,8 +7,17 @@ pub struct Sentence82 {
 }
 
 /*
-82  05  XX  xx YY yy ZZ zz   Target waypoint name
+ 82  05  XX  xx YY yy ZZ zz   Target waypoint name
+              XX+xx = YY+yy = ZZ+zz = FF (allows error detection)
+              Takes the last 4 chars of name, assumes upper case only
+              Char= ASCII-Char - 0x30
+              XX&0x3F: char1
+              (YY&0xF)*4+(XX&0xC0)/64: char2
+              (ZZ&0x3)*16+(YY&0xF0)/16: char3
+              (ZZ&0xFC)/4: char4
+              Corresponding NMEA sentences: RMB, APB, BWR, BWC
 */
+
 impl SeatalkMessage for Sentence82 {
     const ID: u8 = 0x82;
     const LENGTH: usize = 8;

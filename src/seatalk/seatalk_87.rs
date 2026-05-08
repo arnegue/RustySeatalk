@@ -13,8 +13,11 @@ pub struct Sentence87 {
 }
 
 /*
-87  00  0X        Set Response level
+ 87  00  0X        Set Response level
+               X=1  Response level 1: Automatic Deadband
+               X=2  Response level 2: Minimum Deadband
 */
+
 impl SeatalkMessage for Sentence87 {
     const ID: u8 = 0x87;
     const LENGTH: usize = 3;

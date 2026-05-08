@@ -8,8 +8,10 @@ pub struct Sentence57 {
 }
 
 /*
-57  S0  DD      Sat Info: S number of sats, DD horiz. dilution of position
+ 57  S0  DD      Sat Info: S number of sats, DD horiz. dilution of position, if S=1 -> DD=0x94
+                 Corresponding NMEA sentences: GGA, GSA
 */
+
 impl SeatalkMessage for Sentence57 {
     const ID: u8 = 0x57;
     const LENGTH: usize = 3;

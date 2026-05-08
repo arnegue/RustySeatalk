@@ -10,12 +10,13 @@ pub struct Sentence51 {
 }
 
 /*
-51  Z2  XX  YY  YY  LON position: XX degrees, (YYYY & 0x7FFF)/100 minutes
-                                          MSB of Y = YYYY & 0x8000 = East if set, West if cleared
-                                          Z= 0xA or 0x0 (reported for Raystar 120 GPS), meaning unknown
-                    Stable filtered position, for raw data use command 58
-                    Corresponding NMEA sentences: RMC, GAA, GLL
+ 51  Z2  XX  YY  YY  LON position: XX degrees, (YYYY & 0x7FFF)/100 minutes
+                                        MSB of Y = YYYY & 0x8000 = East if set, West if cleared
+                                        Z= 0xA or 0x0 (reported for Raystar 120 GPS), meaning unknown
+                  Stable filtered position, for raw data use command 58
+                  Corresponding NMEA sentences: RMC, GAA, GLL
 */
+
 impl SeatalkMessage for Sentence51 {
     const ID: u8 = 0x51;
     const LENGTH: usize = 5;

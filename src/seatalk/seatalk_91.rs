@@ -7,8 +7,9 @@ pub struct Sentence91 {
 }
 
 /*
-91  00  0X        Set Rudder gain to X
+ 91  00  0X        Set Rudder gain to X
 */
+
 impl SeatalkMessage for Sentence91 {
     const ID: u8 = 0x91;
     const LENGTH: usize = 3;

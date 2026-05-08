@@ -8,9 +8,10 @@ pub struct Sentence52 {
 }
 
 /*
-52  01  XX  XX  Speed over Ground: XXXX/10 Knots
-                Corresponding NMEA sentences: RMC, VTG
+ 52  01  XX  XX  Speed over Ground: XXXX/10 Knots
+              Corresponding NMEA sentences: RMC, VT
 */
+
 impl SeatalkMessage for Sentence52 {
     const ID: u8 = 0x52;
     const LENGTH: usize = 4;

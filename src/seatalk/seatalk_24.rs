@@ -15,9 +15,10 @@ pub struct Sentence24 {
 }
 
 /*
-24  02  00  00  XX  Display units for Mileage & Speed
-                XX: 00=nm/knots, 06=sm/mph, 86=km/kmh
+ 24  02  00  00  XX  Display units for Mileage & Speed
+                 XX: 00=nm/knots, 06=sm/mph, 86=km/kmh
 */
+
 impl SeatalkMessage for Sentence24 {
     const ID: u8 = 0x24;
     const LENGTH: usize = 5;

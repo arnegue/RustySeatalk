@@ -22,8 +22,15 @@ pub struct Sentence68 {
 }
 
 /*
-68  X1 01 00   Alarm acknowledgment keystroke
+ 68  X1 01 00   Alarm acknowledgment keystroke (from ST80 Masterview)
+ 68  X1 03 00   Alarm acknowledgment keystroke (from ST80 Masterview)   TODO 2 ST80 Masterview?
+ 68  41 15 00   Alarm acknowledgment keystroke (from ST40 Wind Instrument)   TODO X=4 -> ST40? maybe data[0] = 0x15 -> ST40
+               X: 1=Shallow Shallow Water Alarm, 2=Deep Water Alarm, 3=Anchor Alarm
+                  4=True Wind High Alarm, 5=True Wind Low Alarm, 6=True Wind Angle high
+                  7=True Wind Angle low, 8=Apparent Wind high Alarm, 9=Apparent Wind low Alarm
+                  A=Apparent Wind Angle high, B=Apparent Wind Angle low
 */
+
 impl SeatalkMessage for Sentence68 {
     const ID: u8 = 0x68;
     const LENGTH: usize = 4;

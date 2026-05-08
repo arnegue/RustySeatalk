@@ -9,9 +9,10 @@ pub struct Sentence20 {
 }
 
 /*
-20  01  XX  XX  Speed through water: XXXX/10 Knots
-                Corresponding NMEA sentence: VHW
+ 20  01  XX  XX  Speed through water: XXXX/10 Knots
+                  Corresponding NMEA sentence: VHW
 */
+
 impl SeatalkMessage for Sentence20 {
     const ID: u8 = 0x20;
     const LENGTH: usize = 4;

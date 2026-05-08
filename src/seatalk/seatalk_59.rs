@@ -17,8 +17,17 @@ pub struct Sentence59 {
 }
 
 /*
-59  22  SS MM XH  Set Count Down Timer
+ 59  22  SS MM XH  Set Count Down Timer
+                MM=Minutes ( 00..3B ) ( 00 .. 63 Min ), MSB:0 Count up start flag
+                SS=Seconds ( 00..3B ) ( 00 .. 59 Sec )
+                H=Hours    ( 0..9 )   ( 00 .. 09 Hours )
+                X= Counter Mode: 0 Count up and start if MSB of MM set
+                                 4 Count down
+                                 8 Count down and start
+                ( Example 59 22 3B 3B 49 -> Set Countdown Timer to 9.59:59 )
+ 59  22  0A 00 80  Sent by ST60 in countdown mode when counted down to 10 Seconds.
 */
+
 impl SeatalkMessage for Sentence59 {
     const ID: u8 = 0x59;
     const LENGTH: usize = 5;
