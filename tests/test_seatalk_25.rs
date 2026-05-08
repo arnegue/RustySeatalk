@@ -9,9 +9,10 @@ mod tests_seatalk25 {
         seatalk_25::Sentence25,
     };
 
+    const TEST_DATA: [u8; 7] = [0x25, 0x14, 0x12, 0x34, 0x56, 0x78, 0x09];
+
     #[test]
     fn test_seatalk_parsing() {
-        const TEST_DATA: [u8; 7] = [0x25, 0x14, 0x12, 0x34, 0x56, 0x78, 0x09];
         let mut buffer = [0u8; MAX_SEATALK_LENGTH];
         buffer[..TEST_DATA.len()].copy_from_slice(&TEST_DATA);
 
@@ -20,11 +21,6 @@ mod tests_seatalk25 {
             Ok(parsed) => {
                 assert!(approx_eq(parsed.total_miles, 7886.6));
                 assert!(approx_eq(parsed.trip_miles, 6206.3));
-
-                let generated = parsed.generate_seatalk_data();
-                let mut expected = [0u8; MAX_SEATALK_LENGTH];
-                expected[..TEST_DATA.len()].copy_from_slice(&TEST_DATA);
-                assert!(expected.iter().eq(generated.iter()));
             }
             _ => panic!("Unexpected error"),
         }
@@ -32,19 +28,16 @@ mod tests_seatalk25 {
 
     #[test]
     fn test_seatalk_creation() {
-        const TEST_DATA: [u8; 7] = [0x25, 0x14, 0x12, 0x34, 0x56, 0x78, 0x09];
-        let mut buffer = [0u8; MAX_SEATALK_LENGTH];
-        buffer[..TEST_DATA.len()].copy_from_slice(&TEST_DATA);
+        let mut expected_data = [0u8; MAX_SEATALK_LENGTH];
+        expected_data[..TEST_DATA.len()].copy_from_slice(&TEST_DATA);
 
-        let result: Result<Sentence25, ParseError> = Sentence25::parse_seatalk_data(buffer, Sentence25::LENGTH);
-        match result {
-            Ok(parsed) => {
-        let generated = parsed.generate_seatalk_data();
-        let mut expected = [0u8; MAX_SEATALK_LENGTH];
-        expected[..TEST_DATA.len()].copy_from_slice(&TEST_DATA);
-        assert!(expected.iter().eq(generated.iter()));            }
-            _ => panic!("Unexpected error"),
+        let seatalk_sentence = Sentence25 {
+            total_miles: 7886.6,
+            trip_miles: 6206.3,
         };
+
+        let actual_data = seatalk_sentence.generate_seatalk_data();
+        assert!(expected_data.iter().eq(actual_data.iter()));
     }
 
     #[test]

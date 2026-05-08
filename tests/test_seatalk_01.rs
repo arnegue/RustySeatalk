@@ -50,7 +50,7 @@ mod tests_seatalk01 {
         // Keep the rest 0
 
         let result: Result<Sentence01, ParseError> =
-        Sentence01::parse_seatalk_data(test_buffer, Sentence01::LENGTH);
+            Sentence01::parse_seatalk_data(test_buffer, Sentence01::LENGTH);
         match result {
             Err(ParseError::UnexpectedData) => {} // Match the specific error variant
             _ => panic!("Expected ParseError::UnexpectedData"),
