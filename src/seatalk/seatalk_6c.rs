@@ -16,10 +16,10 @@ pub struct Sentence6c {
 }
 
 /*
- 6C  05  XX XX XX XX XX XX Second equipment-ID datagram (follows 01...), reported examples:
-         04 BA 20 28 2D 2D ST60 Tridata
-         05 70 99 10 28 2D ST60 Log
-         F3 18 00 26 2D 2D ST80 Masterview
+6C  05  XX XX XX XX XX XX Second equipment-ID datagram (follows 01...), reported examples:
+        04 BA 20 28 2D 2D ST60 Tridata
+        05 70 99 10 28 2D ST60 Log
+        F3 18 00 26 2D 2D ST80 Masterview
 */
 
 impl SeatalkMessage for Sentence6c {
@@ -41,12 +41,7 @@ impl SeatalkMessage for Sentence6c {
 
         let map = Self::create_equipment_map();
         let equipment_id = [
-            buffer[2],
-            buffer[3],
-            buffer[4],
-            buffer[5],
-            buffer[6],
-            buffer[7],
+            buffer[2], buffer[3], buffer[4], buffer[5], buffer[6], buffer[7],
         ];
 
         match map.get_by_left(&equipment_id) {
