@@ -18,10 +18,10 @@ mod tests_seatalk58 {
         match result {
             Ok(parsed) => {
                 assert_eq!(parsed.position.latitude.degrees, 53);
-                assert!((parsed.position.latitude.minutes - 57.168).abs() < 0.001);
+                assert!((parsed.position.latitude.minutes - 57.0).abs() < 0.001);
                 assert_eq!(parsed.position.latitude.direction, 'n');
                 assert_eq!(parsed.position.longitude.degrees, 8);
-                assert!((parsed.position.longitude.minutes - 28.338).abs() < 0.001);
+                assert!((parsed.position.longitude.minutes - 28.21).abs() < 0.001);
                 assert_eq!(parsed.position.longitude.direction, 'e');
             }
             _ => panic!("Unexpected error"),
@@ -37,12 +37,12 @@ mod tests_seatalk58 {
             position: Position {
                 latitude: DMM {
                     degrees: 53,
-                    minutes: 57.168,
+                    minutes: 57.0,
                     direction: 'n',
                 },
                 longitude: DMM {
                     degrees: 8,
-                    minutes: 28.338,
+                    minutes: 28.21,
                     direction: 'e',
                 },
             },

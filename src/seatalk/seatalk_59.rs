@@ -45,8 +45,8 @@ impl SeatalkMessage for Sentence59 {
             return Err(ParseError::WrongLength);
         }
 
-        let first_half = buffer[1] >> 4;
-        if first_half != 0x02 {
+        let first_half_byte = buffer[1] >> 4;
+        if first_half_byte != 0x02 {
             return Err(ParseError::UnexpectedData);
         }
 

@@ -73,10 +73,10 @@ impl SeatalkMessage for Sentence68 {
     }
 
     fn generate_seatalk_data(&self) -> [u8; MAX_SEATALK_LENGTH] {
-        let first_half_byte = (self.acknowledged_alarm as u8) << 4;
+        let first_half_byte_byte = (self.acknowledged_alarm as u8) << 4;
         let mut return_buffer = [0u8; MAX_SEATALK_LENGTH];
         return_buffer[0] = Self::ID;
-        return_buffer[1] = first_half_byte | (Self::LENGTH - DATA_BYTES) as u8;
+        return_buffer[1] = first_half_byte_byte | (Self::LENGTH - DATA_BYTES) as u8;
         return_buffer[2] = 0x01;
         return_buffer[3] = 0x00;
         return_buffer

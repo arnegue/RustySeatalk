@@ -10,12 +10,9 @@ pub struct Sentence6e {}
 I noticed on Raymarine RN300 (not sure about the byte meaning though):
 6E  47  0F  E7 59 00 00 0F A7 70
 */
-
-const AMOUNT_ZERO_BYTES: usize = 7;
-
 impl SeatalkMessage for Sentence6e {
     const ID: u8 = 0x6E;
-    const LENGTH: usize = 9;
+    const LENGTH: usize = 10;
 
     fn parse_seatalk_data(
         buffer: [u8; MAX_SEATALK_LENGTH],
@@ -28,7 +25,7 @@ impl SeatalkMessage for Sentence6e {
             return Err(ParseError::WrongID);
         } else if message_length != Self::LENGTH {
             return Err(ParseError::WrongLength);
-        } else if buffer[2..Self::LENGTH] != [0u8; AMOUNT_ZERO_BYTES] {
+        } else if buffer[2..Self::LENGTH] != [0u8; Self::LENGTH - 2] {
             return Err(ParseError::UnexpectedData);
         }
 
@@ -39,7 +36,7 @@ impl SeatalkMessage for Sentence6e {
         let mut return_buffer = [0u8; MAX_SEATALK_LENGTH];
         return_buffer[0] = Self::ID;
         return_buffer[1] = (Self::LENGTH - DATA_BYTES) as u8;
-        return_buffer[2..Self::LENGTH].copy_from_slice(&[0u8; AMOUNT_ZERO_BYTES]);
+        // No need to explicitly set the rest of the buffer to 0, as it is already initialized to 0
         return_buffer
     }
 }

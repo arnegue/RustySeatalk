@@ -3,7 +3,7 @@ use core::marker::Sized;
 use core::result::Result;
 
 pub struct Sentence82 {
-    pub name: String,
+    pub name: [u8; 4],
 }
 
 /*
@@ -54,26 +54,22 @@ impl SeatalkMessage for Sentence82 {
         let char3 = 0x30 + (((z & 0x03) << 4) | ((y & 0xF0) >> 4));
         let char4 = 0x30 + ((z & 0xFC) >> 2);
 
-        let name = String::from_utf8(vec![char1, char2, char3, char4])
-            .map_err(|_| ParseError::UnexpectedData)?;
+        let name = [char1, char2, char3, char4];
 
         Ok(Sentence82 { name })
     }
 
     fn generate_seatalk_data(&self) -> [u8; MAX_SEATALK_LENGTH] {
-        let bytes = self.name.as_bytes();
-        assert!(bytes.len() == 4, "Waypoint name must be exactly 4 ASCII characters");
-
-        let char_1 = bytes[0] - 0x30;
-        let char_2 = bytes[1] - 0x30;
-        let char_3 = bytes[2] - 0x30;
-        let char_4 = bytes[3] - 0x30;
+        let char_1 = self.name[0] - 0x30;
+        let char_2 = self.name[1] - 0x30;
+        let char_3 = self.name[2] - 0x30;
+        let char_4 = self.name[3] - 0x30;
 
         let x_byte = (char_1 & 0x3F) | ((char_2 & 0x03) << 6);
         let x_byte_low = 0xFFu8.wrapping_sub(x_byte);
         let y_byte = (char_2 >> 2) | ((char_3 & 0x0F) << 4);
         let y_byte_low = 0xFFu8.wrapping_sub(y_byte);
-        let z_byte = ((char_3 & 0x03) << 4) | (char_4 << 2);
+        let z_byte = ((char_3 & 0x03) >> 4) | (char_4 << 2);
         let z_byte_low = 0xFFu8.wrapping_sub(z_byte);
 
         let mut return_buffer = [0u8; MAX_SEATALK_LENGTH];

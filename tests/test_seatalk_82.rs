@@ -15,7 +15,7 @@ mod tests_seatalk82 {
         let result: Result<Sentence82, ParseError> = Sentence82::parse_seatalk_data(buffer, Sentence82::LENGTH);
         match result {
             Ok(parsed) => {
-                assert_eq!(parsed.name, "0058");
+                assert_eq!(parsed.name, *b"0058");
             }
             _ => panic!("Unexpected error"),
         }
@@ -27,7 +27,7 @@ mod tests_seatalk82 {
         expected_data[..TEST_DATA.len()].copy_from_slice(&TEST_DATA);
 
         let seatalk_sentence = Sentence82 {
-            name: "0058".to_string(),
+            name: *b"0058",
         };
 
         let actual_data = seatalk_sentence.generate_seatalk_data();

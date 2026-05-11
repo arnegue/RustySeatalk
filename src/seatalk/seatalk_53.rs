@@ -33,10 +33,10 @@ impl SeatalkMessage for Sentence53 {
             return Err(ParseError::WrongLength);
         }
 
-        let first_half = buffer[1] >> 4;
-        let val1 = (first_half & 0b0011) as f64 * 90.0;
+        let first_half_byte = buffer[1] >> 4;
+        let val1 = (first_half_byte & 0b0011) as f64 * 90.0;
         let val2 = ((buffer[2] & 0b00111111) as f64) / 8.0;
-        let val3 = (first_half & 0b1100) as f64;
+        let val3 = (first_half_byte & 0b1100) as f64;
 
         Ok(Sentence53 {
             course_degrees: val1 + val2 + val3,
