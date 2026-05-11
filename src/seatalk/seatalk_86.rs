@@ -51,7 +51,7 @@ pub enum Key {
     P10Repeat,
     M1M10PortTack,
     P1P10StbTack,
-    P1M1_P10M10Released,
+    P1M1P10M10Released,
 }
 
 pub struct Sentence86 {
@@ -155,7 +155,7 @@ impl Sentence86 {
         key_map.insert([0x81, 0x7E], Key::P1Repeat);
         key_map.insert([0x82, 0x7D], Key::M10Repeat);
         key_map.insert([0x83, 0x7C], Key::P10Repeat);
-        key_map.insert([0x84, 0x7B], Key::P1M1_P10M10Released);
+        key_map.insert([0x84, 0x7B], Key::P1M1P10M10Released);
         key_map
     }
 }
