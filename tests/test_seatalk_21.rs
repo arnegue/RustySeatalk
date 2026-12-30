@@ -4,7 +4,7 @@ mod tests_seatalk21 {
         (a - b).abs() < 1e-6
     }
 
-    use rumamu::seatalk::{
+    use rusty_seatalk::seatalk::{
         seatalk::{ParseError, SeatalkMessage, MAX_SEATALK_LENGTH},
         seatalk_21::Sentence21,
     };

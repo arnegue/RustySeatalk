@@ -1,6 +1,6 @@
 #[cfg(test)]
 mod tests_seatalk56 {
-    use rumamu::{
+    use rusty_seatalk::{
         helper::units::Date as UnitDate,
         seatalk::{
             seatalk::{ParseError, SeatalkMessage, MAX_SEATALK_LENGTH},

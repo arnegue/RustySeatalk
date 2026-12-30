@@ -1,6 +1,6 @@
 #[cfg(test)]
 mod tests_seatalk36 {
-    use rumamu::seatalk::{
+    use rusty_seatalk::seatalk::{
         seatalk::{ParseError, SeatalkMessage, MAX_SEATALK_LENGTH},
         seatalk_36::Sentence36,
     };

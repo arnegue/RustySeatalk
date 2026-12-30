@@ -1,6 +1,6 @@
 #[cfg(test)]
 mod tests_seatalka4 {
-    use rumamu::seatalk::{
+    use rusty_seatalk::seatalk::{
         seatalk::{ParseError, SeatalkMessage, MAX_SEATALK_LENGTH},
         seatalk_a4::{DeviceID as DeviceIDA4, SentenceA4},
     };

@@ -1,7 +1,7 @@
 #[cfg(test)]
 mod tests_seatalk58 {
-    use rumamu::helper::units::DMM;
-    use rumamu::seatalk::{
+    use rusty_seatalk::helper::units::DMM;
+    use rusty_seatalk::seatalk::{
         seatalk::{ParseError, SeatalkMessage, MAX_SEATALK_LENGTH},
         seatalk_58::{Position, Sentence58},
     };
