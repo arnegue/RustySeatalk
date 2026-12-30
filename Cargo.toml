@@ -4,6 +4,3 @@ version = "0.1.0"
 edition = "2021"
 description = "Parser and generator for Seatalk messages"
 repository = "https://github.com/arnegue/RustySeatalk"
-
-[dependencies]
-bimap = "0.6.3"

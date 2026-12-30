@@ -33,7 +33,6 @@ mod tests_seatalk01 {
 
         let seatalk_sentence = Sentence01 {
             equipment: Equipment::ST80MaxiDisplay,
-            equipment_map: Sentence01::create_equipment_map(),
         };
 
         let actual_data = seatalk_sentence.generate_seatalk_data();

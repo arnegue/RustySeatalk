@@ -27,7 +27,7 @@ if let Ok(sentence) = Sentence00::parse_seatalk_data(buffer, Sentence00::LENGTH)
 
 `cargo test`
 
-## Known limitation
+## Embedded
 
-The crate itself is `no_std`, but its dependency `bimap` is used with `std`. It therefore does not
-build for bare-metal targets such as `thumbv7em-none-eabihf` yet.
+The crate is `no_std`, needs no allocator and has no dependencies:
+`cargo build --target thumbv7em-none-eabihf`
